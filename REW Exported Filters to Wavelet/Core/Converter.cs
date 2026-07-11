@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using REW_Filters_to_Measurement_Prototype;
 
 namespace REW_Exported_Filters_to_Wavelet.Core;
 
@@ -34,7 +33,7 @@ public static class Converter
         
         writer.Write("GraphicEQ: ");
 
-        for (int i = 0; i < WaveletBands.Length; i++)
+        for (var i = 0; i < WaveletBands.Length; i++)
         {
             var freq = WaveletBands[i];
             var db = engine.GetResponseDb(freq);

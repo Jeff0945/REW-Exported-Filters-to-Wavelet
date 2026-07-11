@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace REW_Filters_to_Measurement_Prototype;
+namespace REW_Exported_Filters_to_Wavelet.Core;
 
 public class EqEngine
 {

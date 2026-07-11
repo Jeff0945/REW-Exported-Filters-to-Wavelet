@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace REW_Filters_to_Measurement_Prototype;
+namespace REW_Exported_Filters_to_Wavelet.Core;
 
 public partial class RewParser
 {
