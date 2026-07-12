@@ -33,7 +33,7 @@ public partial class Form1 : Form
         else
         {
             var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            
+
             outputFilePathInput.Text = Path.Combine(desktopPath, outputTxtFileName);
         }
     }
@@ -72,10 +72,7 @@ public partial class Form1 : Form
         {
             Converter.Convert(args.Item1, args.Item2, args.Item3);
         }
-        catch (Exception exception)
-            when (exception is UnsupportedFilterTypeException
-                      or FilterQRequiredException
-                      or FilterGainRequiredException)
+        catch (Exception exception) when (exception is UnsupportedFilterTypeException or FilterGainRequiredException)
         {
             MessageBox.Show(exception.Message, @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 

@@ -39,16 +39,12 @@ public partial class RewParser
                 gainToAssign = gain;
             }
 
-            double? qToAssign = 0.707;
+            var q = 0.707;
 
             if (m.Groups["q"].Success)
-            {
-                double.TryParse(m.Groups["q"].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var q);
+                double.TryParse(m.Groups["q"].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out q);
 
-                qToAssign = q;
-            }
-
-            list.Add(new EqFilter(type, fc, gainToAssign, qToAssign));
+            list.Add(new EqFilter(type, fc, gainToAssign, q));
         }
 
         return list;

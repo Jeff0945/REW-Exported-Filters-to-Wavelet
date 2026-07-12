@@ -24,11 +24,8 @@ public class Biquad
         if (f.Gain is null)
             throw new FilterGainRequiredException(f.Type);
 
-        if (f.Q is null)
-            throw new FilterQRequiredException(f.Type);
-
         var gain = f.Gain.Value;
-        var q = f.Q.Value;
+        var q = f.Q;
 
         if (!double.IsFinite(gain))
             throw new Exception($"Invalid Gain detected: {gain}");
@@ -58,11 +55,8 @@ public class Biquad
         if (f.Gain is null)
             throw new FilterGainRequiredException(f.Type);
 
-        if (f.Q is null)
-            throw new FilterQRequiredException(f.Type);
-
         var gain = f.Gain.Value;
-        var q = f.Q.Value;
+        var q = f.Q;
 
         var a = Math.Pow(10, gain / 40.0);
         var w0 = 2 * Math.PI * f.Fc / fs;
@@ -87,11 +81,8 @@ public class Biquad
         if (f.Gain is null)
             throw new FilterGainRequiredException(f.Type);
 
-        if (f.Q is null)
-            throw new FilterQRequiredException(f.Type);
-
         var gain = f.Gain.Value;
-        var q = f.Q.Value;
+        var q = f.Q;
 
         if (!double.IsFinite(gain))
             throw new Exception($"Invalid Gain detected: {gain}");
