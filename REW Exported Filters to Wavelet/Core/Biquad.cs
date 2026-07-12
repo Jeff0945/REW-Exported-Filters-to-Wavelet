@@ -1,11 +1,12 @@
 ﻿using System.Numerics;
+using REW_Exported_Filters_to_Wavelet.Exceptions;
 
 namespace REW_Exported_Filters_to_Wavelet.Core;
 
 public class Biquad
 {
-    public double B0, B1, B2;
     public double A0, A1, A2;
+    public double B0, B1, B2;
 
     public static Biquad FromRew(EqFilter f, double fs)
     {
@@ -14,23 +15,32 @@ public class Biquad
             "PK" => Peaking(f, fs),
             "LS" => LowShelf(f, fs),
             "HS" => HighShelf(f, fs),
-            _ => throw new Exception("Unknown filter type: " + f.Type)
+            _ => throw new UnsupportedFilterTypeException(f.Type)
         };
     }
 
-    static Biquad Peaking(EqFilter f, double fs)
+    private static Biquad Peaking(EqFilter f, double fs)
     {
-        if (!double.IsFinite(f.Gain))
-            throw new Exception($"Invalid Gain detected: {f.Gain}");
+        if (f.Gain is null)
+            throw new FilterGainRequiredException(f.Type);
 
-        if (Math.Abs(f.Gain) > 60)
-            throw new Exception($"Suspicious Gain: {f.Gain}");
-        
-        var a = Math.Pow(10, f.Gain / 40.0);
+        if (f.Q is null)
+            throw new FilterQRequiredException(f.Type);
+
+        var gain = f.Gain.Value;
+        var q = f.Q.Value;
+
+        if (!double.IsFinite(gain))
+            throw new Exception($"Invalid Gain detected: {gain}");
+
+        if (Math.Abs(gain) > 60)
+            throw new Exception($"Suspicious Gain: {gain}");
+
+        var a = Math.Pow(10, gain / 40.0);
         var w0 = 2 * Math.PI * f.Fc / fs;
         var cos = Math.Cos(w0);
         var sin = Math.Sin(w0);
-        var alpha = sin / (2 * f.Q);
+        var alpha = sin / (2 * q);
 
         var b0 = 1 + alpha * a;
         var b1 = -2 * cos;
@@ -43,68 +53,80 @@ public class Biquad
         return Normalize(b0, b1, b2, a0, a1, a2);
     }
 
-    static Biquad LowShelf(EqFilter f, double fs)
+    private static Biquad LowShelf(EqFilter f, double fs)
     {
-        if (!double.IsFinite(f.Gain))
-            throw new Exception($"Invalid Gain detected: {f.Gain}");
+        if (f.Gain is null)
+            throw new FilterGainRequiredException(f.Type);
 
-        if (Math.Abs(f.Gain) > 60)
-            throw new Exception($"Suspicious Gain: {f.Gain}");
-        
-        var a = Math.Pow(10, f.Gain / 40.0);
+        if (f.Q is null)
+            throw new FilterQRequiredException(f.Type);
+
+        var gain = f.Gain.Value;
+        var q = f.Q.Value;
+
+        var a = Math.Pow(10, gain / 40.0);
         var w0 = 2 * Math.PI * f.Fc / fs;
         var cos = Math.Cos(w0);
         var sin = Math.Sin(w0);
         var sqrtA = Math.Sqrt(a);
-        var alpha = sin / (2 * f.Q);
+        var alpha = sin / (2 * q);
 
-        var b0 = a * ((a + 1) - (a - 1) * cos + 2 * sqrtA * alpha);
-        var b1 = 2 * a * ((a - 1) - (a + 1) * cos);
-        var b2 = a * ((a + 1) - (a - 1) * cos - 2 * sqrtA * alpha);
+        var b0 = a * (a + 1 - (a - 1) * cos + 2 * sqrtA * alpha);
+        var b1 = 2 * a * (a - 1 - (a + 1) * cos);
+        var b2 = a * (a + 1 - (a - 1) * cos - 2 * sqrtA * alpha);
 
-        var a0 = (a + 1) + (a - 1) * cos + 2 * sqrtA * alpha;
-        var a1 = -2 * ((a - 1) + (a + 1) * cos);
-        var a2 = (a + 1) + (a - 1) * cos - 2 * sqrtA * alpha;
+        var a0 = a + 1 + (a - 1) * cos + 2 * sqrtA * alpha;
+        var a1 = -2 * (a - 1 + (a + 1) * cos);
+        var a2 = a + 1 + (a - 1) * cos - 2 * sqrtA * alpha;
 
         return Normalize(b0, b1, b2, a0, a1, a2);
     }
 
-    static Biquad HighShelf(EqFilter f, double fs)
+    private static Biquad HighShelf(EqFilter f, double fs)
     {
-        if (!double.IsFinite(f.Gain))
-            throw new Exception($"Invalid Gain detected: {f.Gain}");
+        if (f.Gain is null)
+            throw new FilterGainRequiredException(f.Type);
 
-        if (Math.Abs(f.Gain) > 60)
-            throw new Exception($"Suspicious Gain: {f.Gain}");
-        
-        var a = Math.Pow(10, f.Gain / 40.0);
+        if (f.Q is null)
+            throw new FilterQRequiredException(f.Type);
+
+        var gain = f.Gain.Value;
+        var q = f.Q.Value;
+
+        if (!double.IsFinite(gain))
+            throw new Exception($"Invalid Gain detected: {gain}");
+
+        if (Math.Abs(gain) > 60)
+            throw new Exception($"Suspicious Gain: {gain}");
+
+        var a = Math.Pow(10, gain / 40.0);
         var w0 = 2 * Math.PI * f.Fc / fs;
         var cos = Math.Cos(w0);
         var sin = Math.Sin(w0);
         var sqrtA = Math.Sqrt(a);
-        var alpha = sin / (2 * f.Q);
+        var alpha = sin / (2 * q);
 
-        var b0 = a * ((a + 1) + (a - 1) * cos + 2 * sqrtA * alpha);
-        var b1 = -2 * a * ((a - 1) + (a + 1) * cos);
-        var b2 = a * ((a + 1) + (a - 1) * cos - 2 * sqrtA * alpha);
+        var b0 = a * (a + 1 + (a - 1) * cos + 2 * sqrtA * alpha);
+        var b1 = -2 * a * (a - 1 + (a + 1) * cos);
+        var b2 = a * (a + 1 + (a - 1) * cos - 2 * sqrtA * alpha);
 
-        var a0 = (a + 1) - (a - 1) * cos + 2 * sqrtA * alpha;
-        var a1 = 2 * ((a - 1) - (a + 1) * cos);
-        var a2 = (a + 1) - (a - 1) * cos - 2 * sqrtA * alpha;
+        var a0 = a + 1 - (a - 1) * cos + 2 * sqrtA * alpha;
+        var a1 = 2 * (a - 1 - (a + 1) * cos);
+        var a2 = a + 1 - (a - 1) * cos - 2 * sqrtA * alpha;
 
         return Normalize(b0, b1, b2, a0, a1, a2);
     }
 
-    static Biquad Normalize(double b0, double b1, double b2,
+    private static Biquad Normalize(double b0, double b1, double b2,
         double a0, double a1, double a2)
     {
         if (!double.IsFinite(b0) || !double.IsFinite(a0))
             throw new Exception("COEFFICIENT BREAK");
-        
+
         if (Math.Abs(a0) < 1e-20)
             throw new Exception("Invalid biquad: a0 is zero");
 
-        double invA0 = 1.0 / a0;
+        var invA0 = 1.0 / a0;
 
         return new Biquad
         {

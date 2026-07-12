@@ -1,19 +1,11 @@
 ﻿namespace REW_Exported_Filters_to_Wavelet.Core;
 
-public class EqFilter
+public class EqFilter(string type, double fc, double? gain, double? q)
 {
-    public string Type { get; }
-    public double Fc { get; }
-    public double Gain { get; }
-    public double Q { get; }
-
-    public EqFilter(string type, double fc, double gain, double q)
-    {
-        Type = type;
-        Fc = fc;
-        Gain = gain;
-        Q = q;
-    }
+    public string Type { get; } = type;
+    public double Fc { get; } = fc;
+    public double? Gain { get; } = gain;
+    public double? Q { get; } = q;
 
     public override string ToString()
     {

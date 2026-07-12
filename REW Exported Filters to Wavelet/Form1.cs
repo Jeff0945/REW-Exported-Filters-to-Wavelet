@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using REW_Exported_Filters_to_Wavelet.Core;
+using REW_Exported_Filters_to_Wavelet.Exceptions;
 
 namespace REW_Exported_Filters_to_Wavelet;
 
@@ -19,23 +20,24 @@ public partial class Form1 : Form
         inputFilePathInput.Text = fullFilePath;
 
         if (IsOutputPathInputChanged()) return;
-        
+
         var outputTxtFileName = Path.GetFileNameWithoutExtension(fullFilePath) + ".txt";
 
         outputFileDialog.FileName = outputTxtFileName;
-        outputFilePathInput.Text = Path.Combine(Environment.CurrentDirectory, outputTxtFileName);;
+        outputFilePathInput.Text = Path.Combine(Environment.CurrentDirectory, outputTxtFileName);
     }
 
     private void browseOutputFileButton_Click(object sender, EventArgs e)
     {
         if (outputFileDialog.ShowDialog() != DialogResult.OK) return;
-        
+
         outputFilePathInput.Text = outputFileDialog.FileName;
     }
 
     private bool IsOutputPathInputChanged()
     {
-        if (outputFilePathInput.Text == Path.Combine(Environment.CurrentDirectory, Path.GetFileNameWithoutExtension(inputFilePathInput.Text) + ".txt"))
+        if (outputFilePathInput.Text == Path.Combine(Environment.CurrentDirectory,
+                Path.GetFileNameWithoutExtension(inputFilePathInput.Text) + ".txt"))
             return false;
 
         return outputFilePathInput.Text.Trim().Length != 0;
@@ -45,7 +47,7 @@ public partial class Form1 : Form
     {
         var inputFilePath = inputFilePathInput.Text.Trim();
         var outputFilePath = outputFilePathInput.Text.Trim();
-        
+
         convertButton.Enabled = inputFilePath.Length != 0 && outputFilePath.Length != 0;
     }
 
@@ -53,7 +55,17 @@ public partial class Form1 : Form
     {
         var args = (Tuple<string, string, double>)e.Argument!;
 
-        Converter.Convert(args.Item1, args.Item2, args.Item3);
+        try
+        {
+            Converter.Convert(args.Item1, args.Item2, args.Item3);
+        }
+        catch (Exception exception)
+            when (exception is UnsupportedFilterTypeException
+                      or FilterQRequiredException
+                      or FilterGainRequiredException)
+        {
+            MessageBox.Show(exception.Message, @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void backgroundWorker1_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
@@ -67,11 +79,11 @@ public partial class Form1 : Form
         var sampleRateRadio = Controls.OfType<RadioButton>().FirstOrDefault(r => r.Checked);
 
         if (sampleRateRadio == null) throw new Exception("No sample rate selected.");
-        
+
         var inputFilePath = inputFilePathInput.Text;
         var outputFilePath = outputFilePathInput.Text;
         var sampleRate = Convert.ToDouble(sampleRateRadio.Text.Replace(" Hz", ""));
-        
+
         var inputArgs = Tuple.Create(inputFilePath, outputFilePath, sampleRate);
 
         backgroundWorker1.RunWorkerAsync(inputArgs);
