@@ -39,7 +39,7 @@ public partial class RewParser
                 gainToAssign = gain;
             }
 
-            double? qToAssign = null;
+            double? qToAssign = 0.707;
 
             if (m.Groups["q"].Success)
             {

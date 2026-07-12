@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Media;
 using REW_Exported_Filters_to_Wavelet.Core;
 using REW_Exported_Filters_to_Wavelet.Exceptions;
 
@@ -13,22 +14,34 @@ public partial class Form1 : Form
 
     private void browseInputFileButton_Click(object sender, EventArgs e)
     {
+        inputFileDialog.InitialDirectory = Path.GetDirectoryName(inputFilePathInput.Text.Trim());
+
         if (inputFileDialog.ShowDialog() != DialogResult.OK) return;
 
         var fullFilePath = inputFileDialog.FileName;
+        var outputTxtFileName = Path.GetFileNameWithoutExtension(fullFilePath) + ".txt";
 
         inputFilePathInput.Text = fullFilePath;
 
-        if (IsOutputPathInputChanged()) return;
-
-        var outputTxtFileName = Path.GetFileNameWithoutExtension(fullFilePath) + ".txt";
-
         outputFileDialog.FileName = outputTxtFileName;
-        outputFilePathInput.Text = Path.Combine(Environment.CurrentDirectory, outputTxtFileName);
+
+        if (IsOutputPathInputChanged())
+        {
+            var outputPath = Path.GetDirectoryName(outputFilePathInput.Text);
+            outputFilePathInput.Text = Path.Combine(outputPath!, outputTxtFileName);
+        }
+        else
+        {
+            var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            
+            outputFilePathInput.Text = Path.Combine(desktopPath, outputTxtFileName);
+        }
     }
 
     private void browseOutputFileButton_Click(object sender, EventArgs e)
     {
+        outputFileDialog.InitialDirectory = Path.GetDirectoryName(outputFilePathInput.Text.Trim());
+
         if (outputFileDialog.ShowDialog() != DialogResult.OK) return;
 
         outputFilePathInput.Text = outputFileDialog.FileName;
@@ -65,11 +78,22 @@ public partial class Form1 : Form
                       or FilterGainRequiredException)
         {
             MessageBox.Show(exception.Message, @"Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+            e.Cancel = true;
         }
     }
 
-    private void backgroundWorker1_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+    private async void backgroundWorker1_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
     {
+        if (!e.Cancelled)
+        {
+            convertButton.Text = @"Done!";
+
+            SystemSounds.Exclamation.Play();
+
+            await Task.Delay(1500);
+        }
+
         convertButton.Enabled = true;
         convertButton.Text = @"Convert";
     }

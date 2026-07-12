@@ -76,12 +76,14 @@ partial class Form1
         // inputFileDialog
         // 
         inputFileDialog.DefaultExt = "txt";
-        inputFileDialog.FileName = "openFileDialog1";
+        inputFileDialog.Filter = "Text files (*.txt)|*.txt";
+        inputFileDialog.RestoreDirectory = true;
         // 
         // outputFileDialog
         // 
         outputFileDialog.DefaultExt = "txt";
         outputFileDialog.Filter = "Text files (*.txt)|*.txt";
+        outputFileDialog.RestoreDirectory = true;
         // 
         // sampleRate1
         // 
