@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Media;
 using REW_Exported_Filters_to_Wavelet.Core;
 using REW_Exported_Filters_to_Wavelet.Exceptions;
@@ -71,6 +72,13 @@ public partial class Form1 : Form
         try
         {
             Converter.Convert(args.Item1, args.Item2, args.Item3);
+
+            var waveletAwareOutputPath = BuildWaveletAwareOutputPath(args.Item2);
+            
+            WaveletProfileGenerator.Generate(
+                args.Item1,
+                waveletAwareOutputPath,
+                args.Item3);
         }
         catch (Exception exception) when (exception is UnsupportedFilterTypeException or FilterGainRequiredException)
         {
@@ -82,7 +90,13 @@ public partial class Form1 : Form
 
     private async void backgroundWorker1_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
     {
-        if (!e.Cancelled)
+        if (e.Error is not null)
+            MessageBox.Show(
+                e.Error.GetBaseException().Message,
+                @"Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        else if (!e.Cancelled)
         {
             convertButton.Text = @"Done!";
 
@@ -103,7 +117,7 @@ public partial class Form1 : Form
 
         var inputFilePath = inputFilePathInput.Text;
         var outputFilePath = outputFilePathInput.Text;
-        var sampleRate = Convert.ToDouble(sampleRateRadio.Text.Replace(" Hz", ""));
+        var sampleRate = Convert.ToDouble(sampleRateRadio.Text.Replace(" Hz", ""), CultureInfo.InvariantCulture);
 
         var inputArgs = Tuple.Create(inputFilePath, outputFilePath, sampleRate);
 
@@ -111,5 +125,21 @@ public partial class Form1 : Form
 
         convertButton.Enabled = false;
         convertButton.Text = @"Converting...";
+    }
+
+    private static string BuildWaveletAwareOutputPath(string outputPath)
+    {
+        var fullPath = Path.GetFullPath(outputPath);
+
+        var directory = Path.GetDirectoryName(fullPath)!;
+        var fileName = Path.GetFileNameWithoutExtension(fullPath);
+        var extension = Path.GetExtension(fullPath);
+
+        if (string.IsNullOrWhiteSpace(extension))
+            extension = ".txt";
+
+        return Path.Combine(
+            directory,
+            $"{fileName}.wavelet-aware{extension}");
     }
 }
